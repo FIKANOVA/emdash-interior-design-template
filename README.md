@@ -11,10 +11,10 @@ An editorial interior-design starter by **Gridnara**, a brand by Fikanova Limite
 ## Quick start
 
 1. Select **Deploy to Cloudflare** above. Cloudflare copies the repository to your GitHub account and creates the Worker, D1 database, R2 bucket and KV namespace for you.
-2. Open `https://<your-worker>/_emdash/admin` and finish setup with a passkey. Choose whether to load the sample content.
+2. Open `https://<your-worker>/_emdash/admin` and finish setup with a passkey. Choose whether to load the sample content. The first visit after deploying can take up to a minute while the database is set up.
 3. Replace the sample studio, projects and images with your own in the EmDash admin.
 
-You need the Workers Paid plan ($5 a month per account): the built Worker is about 6 MB compressed, over the Free plan's 3 MB limit. D1, R2, KV and image resizing for a small studio site stay within the included allowances.
+It runs on the Workers Free plan. We deployed v1.0.0 to a Free account, set it up, published edits and uploaded images without hitting a limit. Free allows 100,000 requests a day and 10 ms of CPU per request; if your site outgrows that, Workers Paid ($5 a month per account) lifts both. D1, R2, KV and image resizing for a small studio site stay within the included allowances.
 
 Built with Astro and EmDash CMS on Cloudflare Workers, D1, R2 and KV. It includes editable pages, services and projects, a project gallery, optional sample content and a showroom that loads on request.
 
