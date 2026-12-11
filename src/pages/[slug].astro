@@ -1,0 +1,9 @@
+---
+import { getEmDashEntry } from 'emdash';
+import SiteLayout from '../layouts/SiteLayout.astro';
+const { slug } = Astro.params;
+const { entry, cacheHint } = await getEmDashEntry('pages', slug || '');
+Astro.cache.set(cacheHint);
+if (!entry) return Astro.rewrite('/404');
+---
+<SiteLayout title={entry.data.title} description={entry.data.description}><section class="container page-intro"><h1 class="editorial-heading" {...entry.edit.title}>{entry.data.title}</h1><p {...entry.edit.description}>{entry.data.description}</p></section></SiteLayout>

@@ -1,0 +1,48 @@
+{
+  "name": "emdash-interior-design-template",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "astro build",
+    "typecheck": "astro check",
+    "validate:frontend": "node scripts/validate-frontend.mjs",
+    "validate": "pnpm validate:frontend && pnpm typecheck",
+    "setup": "node scripts/setup.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "seed:validate": "emdash seed --validate",
+    "deploy:preview": "node scripts/preview-config.mjs && wrangler deploy --config dist/server/wrangler.preview.json"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "14.4.10",
+    "@astrojs/react": "6.0.5",
+    "@emdash-cms/cloudflare": "1.7.1",
+    "@google/model-viewer": "4.4.0",
+    "@tailwindcss/vite": "4.3.3",
+    "astro": "7.4.14",
+    "emdash": "1.7.1",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "tailwindcss": "4.3.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.7",
+    "@cloudflare/workers-types": "5.20260820.1",
+    "playwright": "1.56.1",
+    "wrangler": "4.131.2"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@11.9.0+sha512.bd682d5d03fe525ef7c9fd6780c6884d1e756ac4c9c9fe00c538782824310dcf90e3ddc4f53835f06dfaebd5085e41855e0bcbb3b60de2ac5bbab89e5036f03b",
+  "emdash": {
+    "seed": "seed/seed.json"
+  },
+  "description": "An editorial interior-design starter for EmDash CMS and Cloudflare",
+  "author": {
+    "name": "Gridnara",
+    "url": "https://bsky.app/profile/gridnara.bsky.social"
+  }
+}

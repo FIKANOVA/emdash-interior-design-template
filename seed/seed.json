@@ -1,0 +1,880 @@
+{
+  "version": "1",
+  "meta": {
+    "name": "Tavren Fold Studio",
+    "description": "Editorial interior-design template",
+    "author": "Fikanova Limited"
+  },
+  "settings": {
+    "title": "Tavren Fold Studio",
+    "tagline": "Room for living.",
+    "timezone": "Africa/Nairobi",
+    "social": {}
+  },
+  "collections": [
+    {
+      "slug": "pages",
+      "label": "Pages",
+      "labelSingular": "Page",
+      "supports": [
+        "drafts",
+        "revisions",
+        "seo"
+      ],
+      "urlPattern": "/{slug}",
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "description",
+          "label": "SEO description",
+          "type": "text"
+        },
+        {
+          "slug": "hero_headline",
+          "label": "Home hero headline",
+          "type": "string"
+        },
+        {
+          "slug": "hero_copy",
+          "label": "Home hero supporting copy",
+          "type": "text"
+        },
+        {
+          "slug": "hero_image",
+          "label": "Home hero approved image",
+          "type": "image"
+        },
+        {
+          "slug": "intro_heading",
+          "label": "Home introduction heading",
+          "type": "string"
+        },
+        {
+          "slug": "intro_copy",
+          "label": "Home introduction copy",
+          "type": "text"
+        },
+        {
+          "slug": "intro_image",
+          "label": "Home introduction approved image",
+          "type": "image"
+        },
+        {
+          "slug": "film",
+          "label": "Home approved project film",
+          "type": "file"
+        },
+        {
+          "slug": "film_image",
+          "label": "Home project film supporting image",
+          "type": "image"
+        },
+        {
+          "slug": "film_caption",
+          "label": "Home project film caption",
+          "type": "string"
+        },
+        {
+          "slug": "detail_image",
+          "label": "Home approved detail image",
+          "type": "image"
+        },
+        {
+          "slug": "showroom_image",
+          "label": "Home approved showroom image",
+          "type": "image"
+        },
+        {
+          "slug": "details_heading",
+          "label": "Home details heading",
+          "type": "string"
+        },
+        {
+          "slug": "showroom_heading",
+          "label": "Home showroom heading",
+          "type": "string"
+        },
+        {
+          "slug": "contact_heading",
+          "label": "Home contact heading",
+          "type": "string"
+        },
+        {
+          "slug": "about_heading",
+          "label": "About hero heading",
+          "type": "string"
+        },
+        {
+          "slug": "about_intro",
+          "label": "About introduction",
+          "type": "text"
+        },
+        {
+          "slug": "about_hero_image",
+          "label": "About approved hero image",
+          "type": "image"
+        },
+        {
+          "slug": "about_approach_heading",
+          "label": "About approach heading",
+          "type": "string"
+        },
+        {
+          "slug": "about_approach_copy",
+          "label": "About approach copy",
+          "type": "portableText"
+        },
+        {
+          "slug": "about_approach_image",
+          "label": "About approved approach image",
+          "type": "image"
+        },
+        {
+          "slug": "about_details_heading",
+          "label": "About details heading",
+          "type": "string"
+        },
+        {
+          "slug": "about_details_copy",
+          "label": "About details copy",
+          "type": "portableText"
+        },
+        {
+          "slug": "about_details_image",
+          "label": "About approved details image",
+          "type": "image"
+        },
+        {
+          "slug": "about_story_heading",
+          "label": "About story or team heading",
+          "type": "string"
+        },
+        {
+          "slug": "about_story_copy",
+          "label": "About verified story or team copy",
+          "type": "portableText"
+        },
+        {
+          "slug": "services_heading",
+          "label": "Services hero heading",
+          "type": "string"
+        },
+        {
+          "slug": "services_intro",
+          "label": "Services hero introduction",
+          "type": "text"
+        },
+        {
+          "slug": "services_hero_image",
+          "label": "Services approved hero image",
+          "type": "image"
+        },
+        {
+          "slug": "services_details_image",
+          "label": "Services details featured image",
+          "type": "image"
+        },
+        {
+          "slug": "services_details_image_2",
+          "label": "Services details supporting image 1",
+          "type": "image"
+        },
+        {
+          "slug": "services_details_image_3",
+          "label": "Services details supporting image 2",
+          "type": "image"
+        },
+        {
+          "slug": "services_details_copy",
+          "label": "Services details copy",
+          "type": "portableText"
+        },
+        {
+          "slug": "services_cta_heading",
+          "label": "Services closing heading",
+          "type": "string"
+        },
+        {
+          "slug": "services_cta_copy",
+          "label": "Services closing copy",
+          "type": "text"
+        },
+        {
+          "slug": "portfolio_heading",
+          "label": "Portfolio heading",
+          "type": "string"
+        },
+        {
+          "slug": "portfolio_intro",
+          "label": "Portfolio introduction",
+          "type": "text"
+        },
+        {
+          "slug": "portfolio_cta_heading",
+          "label": "Portfolio closing heading",
+          "type": "string"
+        },
+        {
+          "slug": "portfolio_cta_copy",
+          "label": "Portfolio closing copy",
+          "type": "text"
+        },
+        {
+          "slug": "contact_intro",
+          "label": "Contact introduction",
+          "type": "text"
+        },
+        {
+          "slug": "contact_image",
+          "label": "Approved contact image",
+          "type": "image"
+        },
+        {
+          "slug": "home_primary_label",
+          "label": "Home primary button label",
+          "type": "string"
+        },
+        {
+          "slug": "home_primary_url",
+          "label": "Home primary button destination",
+          "type": "string"
+        },
+        {
+          "slug": "home_secondary_label",
+          "label": "Home secondary button label",
+          "type": "string"
+        },
+        {
+          "slug": "home_secondary_url",
+          "label": "Home secondary button destination",
+          "type": "string"
+        },
+        {
+          "slug": "hero_video_mp4",
+          "label": "Home hero video MP4 (approved)",
+          "type": "file"
+        },
+        {
+          "slug": "hero_video_webm",
+          "label": "Home hero video WebM (approved, optional)",
+          "type": "file"
+        },
+        {
+          "slug": "hero_video_poster",
+          "label": "Home hero video approved poster",
+          "type": "image"
+        },
+        {
+          "slug": "hero_video_focal",
+          "label": "Home hero video focal position",
+          "type": "select"
+        },
+        {
+          "slug": "hero_video_overlay",
+          "label": "Home hero video ivory overlay opacity (0–100)",
+          "type": "number"
+        },
+        {
+          "slug": "hero_video_enabled",
+          "label": "Enable home hero video after approval",
+          "type": "boolean"
+        },
+        {
+          "slug": "showroom_model",
+          "label": "Optional showroom model URL",
+          "type": "string"
+        },
+        {
+          "slug": "showroom_poster",
+          "label": "Showroom poster",
+          "type": "image"
+        },
+        {
+          "slug": "contact_email",
+          "label": "Contact email",
+          "type": "string"
+        },
+        {
+          "slug": "contact_phone",
+          "label": "Contact phone",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "slug": "projects",
+      "label": "Projects",
+      "labelSingular": "Project",
+      "supports": [
+        "drafts",
+        "revisions",
+        "seo"
+      ],
+      "urlPattern": "/projects/{slug}",
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "description",
+          "label": "Description",
+          "type": "text"
+        },
+        {
+          "slug": "image",
+          "label": "Cover image",
+          "type": "image"
+        },
+        {
+          "slug": "category",
+          "label": "Category",
+          "type": "string"
+        },
+        {
+          "slug": "location",
+          "label": "Verified location",
+          "type": "string"
+        },
+        {
+          "slug": "display_order",
+          "label": "Display order",
+          "type": "integer"
+        },
+        {
+          "slug": "featured",
+          "label": "Featured project",
+          "type": "boolean"
+        },
+        {
+          "slug": "cover_video",
+          "label": "Cover video",
+          "type": "file"
+        },
+        {
+          "slug": "gallery_image_1",
+          "label": "Gallery image 1",
+          "type": "image"
+        },
+        {
+          "slug": "gallery_image_2",
+          "label": "Gallery image 2",
+          "type": "image"
+        },
+        {
+          "slug": "gallery_image_3",
+          "label": "Gallery image 3",
+          "type": "image"
+        },
+        {
+          "slug": "story",
+          "label": "Project story",
+          "type": "portableText"
+        },
+        {
+          "slug": "material_name",
+          "label": "Material or detail",
+          "type": "string"
+        },
+        {
+          "slug": "material_description",
+          "label": "Material description",
+          "type": "text"
+        },
+        {
+          "slug": "material_image",
+          "label": "Material detail image",
+          "type": "image"
+        }
+      ]
+    },
+    {
+      "slug": "services",
+      "label": "Services",
+      "labelSingular": "Service",
+      "supports": [
+        "drafts",
+        "revisions"
+      ],
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "description",
+          "label": "Description",
+          "type": "text"
+        },
+        {
+          "slug": "introduction",
+          "label": "Short introduction",
+          "type": "text"
+        },
+        {
+          "slug": "featured_image",
+          "label": "Approved featured image",
+          "type": "image"
+        },
+        {
+          "slug": "supporting_image",
+          "label": "Approved supporting image",
+          "type": "image"
+        },
+        {
+          "slug": "display_order",
+          "label": "Display order",
+          "type": "integer"
+        },
+        {
+          "slug": "enquiry_url",
+          "label": "Enquiry link",
+          "type": "string"
+        }
+      ]
+    }
+  ],
+  "menus": [
+    {
+      "name": "primary",
+      "label": "Primary navigation",
+      "items": [
+        {
+          "type": "custom",
+          "label": "Home",
+          "url": "/"
+        },
+        {
+          "type": "custom",
+          "label": "About",
+          "url": "/about"
+        },
+        {
+          "type": "custom",
+          "label": "Services",
+          "url": "/services"
+        },
+        {
+          "type": "custom",
+          "label": "Projects",
+          "url": "/projects"
+        },
+        {
+          "type": "custom",
+          "label": "Showroom",
+          "url": "/showroom"
+        },
+        {
+          "type": "custom",
+          "label": "Contact",
+          "url": "/contact"
+        }
+      ]
+    }
+  ],
+  "content": {
+    "pages": [
+      {
+        "id": "page-home",
+        "slug": "home",
+        "status": "published",
+        "data": {
+          "title": "Home",
+          "description": "A fictional interior-design studio exploring warm materials, light and everyday living.",
+          "hero_headline": "Rooms for living. Details for life.",
+          "hero_copy": "Thoughtful layouts, natural materials and room to make yourself at home.",
+          "hero_image": {
+            "$media": {
+              "file": "media/fold-house.webp",
+              "alt": "Original fictional sitting room with linen sofa and oak coffee table",
+              "filename": "fold-house.webp"
+            }
+          },
+          "intro_heading": "A quieter way to shape a space.",
+          "intro_copy": "We begin with the way a room is used, then consider every surface, proportion and point of light.",
+          "intro_image": {
+            "$media": {
+              "file": "media/oak-atelier.webp",
+              "alt": "Original fictional dining atelier with an oak table and woven chairs",
+              "filename": "oak-atelier.webp"
+            }
+          },
+          "details_heading": "Texture, light and a sense of place.",
+          "detail_image": {
+            "$media": {
+              "file": "media/oak-atelier.webp",
+              "alt": "Original fictional dining atelier with an oak table and woven chairs",
+              "filename": "oak-atelier.webp"
+            }
+          },
+          "showroom_image": {
+            "$media": {
+              "file": "media/fold-house.webp",
+              "alt": "Original fictional sitting room with linen sofa and oak coffee table",
+              "filename": "fold-house.webp"
+            }
+          },
+          "showroom_heading": "A room, from another perspective.",
+          "contact_heading": "What could your space become?",
+          "home_primary_label": "View our work",
+          "home_primary_url": "/projects",
+          "home_secondary_label": "Explore services",
+          "home_secondary_url": "/services"
+        }
+      },
+      {
+        "id": "page-about",
+        "slug": "about",
+        "status": "published",
+        "data": {
+          "title": "About",
+          "description": "The ideas behind Tavren Fold Studio, a fictional design practice.",
+          "about_heading": "Spaces with room for life.",
+          "about_intro": "Tavren Fold Studio is a fictional practice exploring the relationship between a room and the people who use it.",
+          "about_hero_image": {
+            "$media": {
+              "file": "media/fold-house.webp",
+              "alt": "Original fictional sitting room with linen sofa and oak coffee table",
+              "filename": "fold-house.webp"
+            }
+          },
+          "about_approach_heading": "Start with the everyday.",
+          "about_approach_copy": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Light, movement and practical needs guide each concept. We work from the whole room down to its smallest details.",
+                  "marks": []
+                }
+              ]
+            }
+          ],
+          "about_approach_image": {
+            "$media": {
+              "file": "media/oak-atelier.webp",
+              "alt": "Original fictional dining atelier with an oak table and woven chairs",
+              "filename": "oak-atelier.webp"
+            }
+          },
+          "about_details_heading": "Materials that belong together.",
+          "about_details_copy": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Oak, linen and warm mineral surfaces form a simple, enduring palette.",
+                  "marks": []
+                }
+              ]
+            }
+          ],
+          "about_details_image": {
+            "$media": {
+              "file": "media/fold-house.webp",
+              "alt": "Original fictional sitting room with linen sofa and oak coffee table",
+              "filename": "fold-house.webp"
+            }
+          },
+          "about_story_heading": "An exercise in considered living.",
+          "about_story_copy": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "The projects shown here are fictional concepts created to demonstrate this website template.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "page-services",
+        "slug": "services",
+        "status": "published",
+        "data": {
+          "title": "Services",
+          "description": "Explore interior design, spatial planning and materials.",
+          "services_heading": "Considered from every angle.",
+          "services_intro": "From the first arrangement to the final finish, each decision has a purpose.",
+          "services_hero_image": {
+            "$media": {
+              "file": "media/oak-atelier.webp",
+              "alt": "Original fictional dining atelier with an oak table and woven chairs",
+              "filename": "oak-atelier.webp"
+            }
+          },
+          "services_details_image": {
+            "$media": {
+              "file": "media/fold-house.webp",
+              "alt": "Original fictional sitting room with linen sofa and oak coffee table",
+              "filename": "fold-house.webp"
+            }
+          },
+          "services_details_copy": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "A small selection of natural materials can bring a whole room together.",
+                  "marks": []
+                }
+              ]
+            }
+          ],
+          "services_cta_heading": "Bring your ideas into focus.",
+          "services_cta_copy": "Explore how this enquiry flow could work for your own studio."
+        }
+      },
+      {
+        "id": "page-projects",
+        "slug": "projects",
+        "status": "published",
+        "data": {
+          "title": "Projects",
+          "description": "Fictional interior concepts exploring texture, proportion and light.",
+          "portfolio_heading": "Selected spaces.",
+          "portfolio_intro": "Original fictional studies in warm materials and considered layouts.",
+          "portfolio_cta_heading": "A space of your own.",
+          "portfolio_cta_copy": "Start with the way you want to live."
+        }
+      },
+      {
+        "id": "page-showroom",
+        "slug": "showroom",
+        "status": "published",
+        "data": {
+          "title": "Showroom",
+          "description": "An original architectural maquette, available to explore on request.",
+          "showroom_model": "/showroom/fold-room.glb",
+          "showroom_poster": {
+            "provider": "external",
+            "id": "fold-room-poster",
+            "src": "/showroom/fold-room-poster.webp",
+            "alt": "Original architectural maquette with a linen sofa, oak table and warm mineral walls",
+            "width": 1440,
+            "height": 810
+          }
+        }
+      },
+      {
+        "id": "page-contact",
+        "slug": "contact",
+        "status": "published",
+        "data": {
+          "title": "Contact",
+          "description": "Preview the studio enquiry experience.",
+          "contact_heading": "Make room for a conversation.",
+          "contact_intro": "This is a fictional studio and a demonstration website. Enquiries are disabled on the hosted demo.",
+          "contact_image": {
+            "$media": {
+              "file": "media/oak-atelier.webp",
+              "alt": "Original fictional dining atelier with an oak table and woven chairs",
+              "filename": "oak-atelier.webp"
+            }
+          },
+          "contact_email": "",
+          "contact_phone": ""
+        }
+      }
+    ],
+    "services": [
+      {
+        "id": "service-interior-design",
+        "slug": "interior-design",
+        "status": "published",
+        "data": {
+          "title": "Interior design",
+          "description": "A coherent approach to the whole room.",
+          "introduction": "A coherent approach to the whole room.",
+          "display_order": 0,
+          "featured_image": {
+            "$media": {
+              "file": "media/fold-house.webp",
+              "alt": "Original fictional sitting room with linen sofa and oak coffee table",
+              "filename": "fold-house.webp"
+            }
+          },
+          "enquiry_url": "/contact?service=interior-design"
+        }
+      },
+      {
+        "id": "service-space-planning",
+        "slug": "space-planning",
+        "status": "published",
+        "data": {
+          "title": "Space planning",
+          "description": "Make room for movement, light and daily routines.",
+          "introduction": "Make room for movement, light and daily routines.",
+          "display_order": 1,
+          "featured_image": {
+            "$media": {
+              "file": "media/oak-atelier.webp",
+              "alt": "Original fictional dining atelier with an oak table and woven chairs",
+              "filename": "oak-atelier.webp"
+            }
+          },
+          "enquiry_url": "/contact?service=space-planning"
+        }
+      },
+      {
+        "id": "service-furniture-materials",
+        "slug": "furniture-materials",
+        "status": "published",
+        "data": {
+          "title": "Furniture and materials",
+          "description": "Bring texture and proportion into balance.",
+          "introduction": "Bring texture and proportion into balance.",
+          "display_order": 2,
+          "featured_image": {
+            "$media": {
+              "file": "media/fold-house.webp",
+              "alt": "Original fictional sitting room with linen sofa and oak coffee table",
+              "filename": "fold-house.webp"
+            }
+          },
+          "enquiry_url": "/contact?service=furniture-materials"
+        }
+      }
+    ],
+    "projects": [
+      {
+        "id": "project-fold-house",
+        "slug": "fold-house",
+        "status": "published",
+        "data": {
+          "title": "Fold House",
+          "description": "An original fictional concept exploring the relationship between light, materials and everyday use.",
+          "image": {
+            "$media": {
+              "file": "media/fold-house.webp",
+              "alt": "Original fictional sitting room with linen sofa and oak coffee table",
+              "filename": "fold-house.webp"
+            }
+          },
+          "category": "Residential",
+          "location": "Fictional concept",
+          "display_order": 0,
+          "featured": true,
+          "gallery_image_1": {
+            "$media": {
+              "file": "media/fold-house.webp",
+              "alt": "Original fictional sitting room with linen sofa and oak coffee table",
+              "filename": "fold-house.webp"
+            }
+          },
+          "gallery_image_2": {
+            "$media": {
+              "file": "media/oak-atelier.webp",
+              "alt": "Original fictional dining atelier with an oak table and woven chairs",
+              "filename": "oak-atelier.webp"
+            }
+          },
+          "story": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Natural textures and a clear arrangement give this fictional space its character. This is a concept study, not a completed client commission.",
+                  "marks": []
+                }
+              ]
+            }
+          ],
+          "material_name": "Oak and linen",
+          "material_description": "Warm timber, woven fabrics and soft mineral tones.",
+          "material_image": {
+            "$media": {
+              "file": "media/oak-atelier.webp",
+              "alt": "Original fictional dining atelier with an oak table and woven chairs",
+              "filename": "oak-atelier.webp"
+            }
+          }
+        }
+      },
+      {
+        "id": "project-oak-atelier",
+        "slug": "oak-atelier",
+        "status": "published",
+        "data": {
+          "title": "Oak Atelier",
+          "description": "An original fictional concept exploring the relationship between light, materials and everyday use.",
+          "image": {
+            "$media": {
+              "file": "media/oak-atelier.webp",
+              "alt": "Original fictional dining atelier with an oak table and woven chairs",
+              "filename": "oak-atelier.webp"
+            }
+          },
+          "category": "Workplace",
+          "location": "Fictional concept",
+          "display_order": 1,
+          "featured": false,
+          "gallery_image_1": {
+            "$media": {
+              "file": "media/oak-atelier.webp",
+              "alt": "Original fictional dining atelier with an oak table and woven chairs",
+              "filename": "oak-atelier.webp"
+            }
+          },
+          "gallery_image_2": {
+            "$media": {
+              "file": "media/fold-house.webp",
+              "alt": "Original fictional sitting room with linen sofa and oak coffee table",
+              "filename": "fold-house.webp"
+            }
+          },
+          "story": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Natural textures and a clear arrangement give this fictional space its character. This is a concept study, not a completed client commission.",
+                  "marks": []
+                }
+              ]
+            }
+          ],
+          "material_name": "Oak and linen",
+          "material_description": "Warm timber, woven fabrics and soft mineral tones.",
+          "material_image": {
+            "$media": {
+              "file": "media/oak-atelier.webp",
+              "alt": "Original fictional dining atelier with an oak table and woven chairs",
+              "filename": "oak-atelier.webp"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

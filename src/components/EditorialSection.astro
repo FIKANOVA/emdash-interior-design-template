@@ -1,0 +1,5 @@
+---
+interface Props { label?: string; heading?: string; class?: string }
+const { label, heading, class: className } = Astro.props;
+---
+<section class:list={['container','editorial-section',className]}>{label && <p class="eyebrow">{label}</p>}{heading && <h2 class="editorial-heading">{heading}</h2>}<slot /></section>

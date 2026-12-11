@@ -1,0 +1,151 @@
+---
+import { getEmDashEntry, getEmDashCollection, getSiteSettings } from 'emdash';
+import { Image } from 'emdash/ui';
+import { pageDefaults } from '../utils/defaults';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import EditorialButton from '../components/EditorialButton.astro';
+import NativeVideo from '../components/NativeVideo.astro';
+const [pageResult, projectsResult, servicesResult, settings] = await Promise.all([
+  getEmDashEntry('pages', 'home'),
+  getEmDashCollection('projects'),
+  getEmDashCollection('services'),
+  getSiteSettings(),
+]);
+const { entry, cacheHint } = pageResult;
+const { entries: projects, cacheHint: projectsHint } = projectsResult;
+const { entries: serviceEntries, cacheHint: servicesHint } = servicesResult;
+Astro.cache.set(cacheHint);
+Astro.cache.set(projectsHint);
+Astro.cache.set(servicesHint);
+const services = [...serviceEntries].sort((a, b) => (a.data.display_order ?? 9999) - (b.data.display_order ?? 9999) || a.data.title.localeCompare(b.data.title));
+const page = entry?.data ?? pageDefaults('home');
+const headline = page.hero_headline || 'Room for living.';
+const lines = headline.match(/[^.!?]+[.!?]?/g) || [headline];
+const selected = [...projects].filter(project => project.data.image).sort((a, b) => Number(Boolean(b.data.featured)) - Number(Boolean(a.data.featured)) || (a.data.display_order ?? 9999) - (b.data.display_order ?? 9999) || a.data.title.localeCompare(b.data.title) || a.id.localeCompare(b.id)).slice(0, 4);
+type MediaReference = { url?: string; src?: string; storageKey?: string; meta?: { storageKey?: string } };
+const mediaUrl = (media: MediaReference | undefined) => media?.url || media?.src || (media?.storageKey || media?.meta?.storageKey ? `/_emdash/api/media/file/${media.storageKey || media.meta?.storageKey}` : undefined);
+const film = mediaUrl(page?.film);
+const heroMp4 = mediaUrl(page?.hero_video_mp4);
+const heroWebm = mediaUrl(page?.hero_video_webm);
+// Keep the current hero untouched until both an approved poster and video are enabled.
+const heroVideoReady = Boolean(page?.hero_video_enabled && page?.hero_video_poster && (heroMp4 || heroWebm));
+const heroStill = heroVideoReady ? page?.hero_video_poster : page?.hero_image;
+const heroFocal = ({ Center: 'center center', Left: 'left center', Right: 'right center', Top: 'center top', Bottom: 'center bottom' } as const)[page?.hero_video_focal || 'Center'];
+const heroOverlay = Math.max(0, Math.min(100, page?.hero_video_overlay ?? 88)) / 100;
+const safeDestination = (value: string | undefined, fallback: string) => value && value.startsWith('/') && !value.startsWith('//') && !value.includes('\\') ? value : fallback;
+---
+<SiteLayout description={page?.description} transparent={true} content={entry ? {collection:'pages', id:entry.data.id, slug:entry.id} : undefined}>
+  <section class:list={['hero', { 'hero-with-image': heroStill, 'hero-with-video': heroVideoReady }]} style={heroVideoReady ? `--hero-focal:${heroFocal};--hero-overlay:${heroOverlay}` : undefined}>
+    {heroStill && <div class="hero-media" {...(heroVideoReady ? entry?.edit.hero_video_poster : entry?.edit.hero_image)}>
+      <Image image={heroStill} priority/>
+      {heroVideoReady && <video class="hero-background-video" autoplay muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
+        {heroWebm && <source data-src={heroWebm} type="video/webm" />}
+        {heroMp4 && <source data-src={heroMp4} type="video/mp4" />}
+      </video>}
+    </div>}
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow hero-kicker">{settings.title || 'Tavren Fold Studio'} <span> / </span> Interior design</p>
+        <h1 class="editorial-heading" {...entry?.edit.hero_headline}>{lines.map((line, index) => { const words = line.trim().split(/\s+/); const last = words.pop(); return <span class="hero-line">{words.join(' ')}{words.length > 0 && ' '}{index === lines.length - 1 ? <em>{last}</em> : last}</span>; })}</h1>
+        <p class="hero-description" {...entry?.edit.hero_copy}>{page?.hero_copy}</p>
+        <div class="hero-actions"><span class="hero-primary-action" {...entry?.edit.home_primary_label}><EditorialButton href={safeDestination(page?.home_primary_url, '/projects')} variant="primary">{page?.home_primary_label || 'View Our Work'}</EditorialButton></span><span {...entry?.edit.home_secondary_label}><EditorialButton href={safeDestination(page?.home_secondary_url, '/services')} variant="text">{page?.home_secondary_label || 'Explore Services'}</EditorialButton></span></div>
+      </div>
+    </div>
+    <a class="scroll-indicator" href="#introduction"><span>Scroll to explore</span><span class="scroll-drop" aria-hidden="true"></span></a>
+  </section>
+
+  <section id="introduction" class="introduction container editorial-section">
+    <div class="intro-label eyebrow">01 / Our approach</div>
+    <div class="intro-content"><h2 class="editorial-heading section-heading" {...entry?.edit.intro_heading}>{page?.intro_heading}</h2><div class="intro-bottom"><p {...entry?.edit.intro_copy}>{page?.intro_copy}</p><EditorialButton href="/about">Discover our approach</EditorialButton></div></div>
+    {page?.intro_image && <div class="intro-image media-frame" {...entry?.edit.intro_image}><Image image={page.intro_image}/></div>}
+  </section>
+
+  {selected.length > 0 && <section class="selected container editorial-section"><div class="section-top"><div><p class="eyebrow">02 / Portfolio</p><h2 class="editorial-heading section-heading">Selected Work.</h2></div><EditorialButton href="/projects">View all projects</EditorialButton></div><div class:list={['selected-grid', {'selected-grid-single': selected.length === 1}]}>{selected.map((project, index) => <article class:list={['selected-item', {'selected-item-portrait': index % 2 === 1}]}><a href={`/projects/${project.id}`}><div class:list={['media-frame', index % 2 ? 'ratio-portrait' : 'ratio-landscape']} {...project.edit.image}><Image image={project.data.image}/></div><div class="project-caption"><h3 {...project.edit.title}>{project.data.title}</h3><span aria-hidden="true">→</span></div></a></article>)}</div></section>}
+
+  {film && <section class="film-section editorial-section"><div class="container"><header class="film-heading"><p class="eyebrow">In motion</p><h2 class="editorial-heading section-heading" {...entry?.edit.film_caption}>{page?.film_caption || 'A closer look at the details.'}</h2></header><div class="film-video" {...entry?.edit.film}><NativeVideo mp4={film} poster={page?.film_image?.src} title={page?.film_caption || 'Studio concept film'} aspectRatio="16 / 9" /></div></div></section>}
+
+  {services.length > 0 && <section class="expertise container editorial-section"><header class="expertise-header"><p class="eyebrow">Our expertise</p><h2 class="editorial-heading section-heading">Considered from every angle.</h2></header><div class="service-list">{services.map((service, index) => { const excerpt = service.data.introduction || service.data.description; return <details class="service-accordion" open={index === 0}><summary><span class="service-number">{String(index + 1).padStart(2, '0')}</span>{service.data.featured_image && <span class="service-thumb media-frame" {...service.edit.featured_image}><Image image={service.data.featured_image}/></span>}<span class="service-title" {...service.edit.title}>{service.data.title}</span><span class="service-toggle" aria-hidden="true">+</span></summary><div class="service-detail">{excerpt && <p {...(service.data.introduction ? service.edit.introduction : service.edit.description)}>{excerpt}</p>}<EditorialButton href={`/contact?service=${encodeURIComponent(service.id)}`}>Enquire about this service</EditorialButton></div></details>; })}<EditorialButton href="/services">Explore services</EditorialButton></div></section>}
+
+  {page?.detail_image && <section class="details container editorial-section"><div class="section-top"><div><p class="eyebrow">The finer details</p><h2 class="editorial-heading section-heading" {...entry?.edit.details_heading}>{page.details_heading}</h2></div></div><div class="media-frame details-image" {...entry?.edit.detail_image}><Image image={page.detail_image}/></div></section>}
+
+  {page?.showroom_image && <section class="showroom"><div class="showroom-media" {...entry?.edit.showroom_image}><Image image={page.showroom_image}/></div><div class="container showroom-content"><p class="eyebrow">The showroom</p><h2 class="editorial-heading section-heading" {...entry?.edit.showroom_heading}>{page.showroom_heading}</h2><EditorialButton href="/showroom" variant="dark">Explore the Showroom</EditorialButton></div></section>}
+
+  <section class="contact-cta"><div class="container contact-inner"><p class="eyebrow">Begin a conversation</p><h2 class="editorial-heading" {...entry?.edit.contact_heading}>{page?.contact_heading}</h2><EditorialButton href="/contact" variant="primary">Get in Touch</EditorialButton></div></section>
+<script>
+  const video = document.querySelector<HTMLVideoElement>('.hero-background-video');
+  if (video) {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    const startVideo = () => {
+      if (reducedMotion.matches || connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType || '')) return;
+      video.querySelectorAll<HTMLSourceElement>('source[data-src]').forEach(source => {
+        if (source.dataset.src) source.src = source.dataset.src;
+      });
+      video.load();
+      video.play().catch(() => video.classList.remove('is-playing'));
+    };
+    video.addEventListener('playing', () => video.classList.add('is-playing'));
+    video.addEventListener('error', () => video.classList.remove('is-playing'));
+    reducedMotion.addEventListener('change', () => {
+      if (reducedMotion.matches) { video.pause(); video.classList.remove('is-playing'); }
+      else startVideo();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { video.pause(); video.classList.remove('is-playing'); }
+      else if (!reducedMotion.matches && video.querySelector('source[src]')) video.play().catch(() => {});
+    });
+    startVideo();
+  }
+</script>
+</SiteLayout>
+
+<style>
+.hero-with-video .hero-media :global(img),.hero-background-video{object-position:var(--hero-focal, center)}
+.hero-background-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 250ms ease;pointer-events:none}
+.hero-background-video.is-playing{opacity:1}
+.hero-with-video .hero-media:after{background:rgba(20,19,17,var(--hero-overlay,.88));z-index:1;pointer-events:none}
+@keyframes hero-arrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}.hero-copy{animation:hero-arrive .7s ease-out both}.hero{min-height:100svh;position:relative;display:flex;background:var(--sand);overflow:hidden}.hero-with-image{background:var(--charcoal);color:var(--white)}.hero-media,.showroom-media{position:absolute;inset:0}.hero-media:after,.showroom-media:after{content:'';position:absolute;inset:0;background:rgba(20,19,17,.54)}.hero-media :global(img),.showroom-media :global(img){width:100%;height:100%;object-fit:cover}.hero-inner{position:relative;display:flex;flex-direction:column;justify-content:center;padding-top:130px;padding-bottom:100px}.hero-copy{max-width:900px}.hero-kicker{margin:0 0 35px}.hero-kicker span{margin:0 8px;opacity:.6}.hero h1{font-size:clamp(64px,9vw,132px);max-width:900px;margin:0}.hero-description{font-size:clamp(14px,1.25vw,17px);max-width:420px;line-height:1.8;margin:32px 0 0}.hero-actions{display:flex;flex-wrap:wrap;gap:20px 38px;margin-top:25px}.hero-with-image :global(.button-editorial:hover),.showroom :global(.button-editorial:hover){color:var(--sand)}.scroll-indicator{position:absolute;bottom:35px;left:var(--gutter);display:flex;gap:20px;align-items:center;text-transform:uppercase;letter-spacing:.17em;font-size:9px}.scroll-indicator span:last-child{font-size:18px}.introduction{display:grid;grid-template-columns:1fr 2fr;gap:40px}.intro-label{color:var(--taupe);padding-top:12px}.section-heading{font-size:clamp(48px,6vw,88px);max-width:800px;margin:24px 0 0}.intro-content .section-heading{margin-top:0}.intro-bottom{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-top:45px}.intro-bottom p{max-width:390px;color:var(--taupe);font-size:15px;line-height:1.9;margin:0}.intro-image{grid-column:2;aspect-ratio:16/10;margin-top:30px}.section-top{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:55px}.section-top p,.expertise .eyebrow,.film-text .eyebrow{color:var(--taupe);margin:0}.selected{padding-top:0}.selected-grid{display:grid;grid-template-columns:1.3fr .8fr;gap:clamp(30px,6vw,90px);align-items:start}.selected-item-portrait{padding-top:100px}.selected-item :global(img){transition:transform .7s ease}.selected-item a:hover :global(img){transform:scale(1.035)}.project-caption{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--sand);padding:18px 0}.project-caption h3{font:400 clamp(26px,3vw,38px) var(--font-serif);margin:0}.film-section{background:var(--sand)}.film-layout{display:grid;grid-template-columns:1fr minmax(240px,38%);gap:10%;align-items:center}.film-image{margin-top:55px}.film-video video{width:100%;height:auto;max-height:85vh;object-fit:contain}.expertise{display:grid;grid-template-columns:1fr 1fr;gap:10%}.service-row{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(18px,3vw,36px);align-items:center;padding:28px 0;border-top:1px solid var(--sand)}.service-row-text{grid-template-columns:1fr}.service-row-flip .service-visual{order:2}.service-visual{aspect-ratio:4/3}.service-copy{min-width:0}.service-number{display:block;font-size:10px;color:var(--taupe);margin-bottom:10px}.service-row h3{font:400 clamp(28px,2.6vw,40px) var(--font-serif);margin:0}.service-row p{color:#3a322b;margin:14px 0 0;line-height:1.7;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.service-list :global(.button-editorial){margin-top:20px}.details{padding-top:0}.details-image{aspect-ratio:16/8}.showroom{position:relative;min-height:75vh;background:var(--charcoal);color:var(--white);display:flex;align-items:end}.showroom-content{position:relative;padding-top:150px;padding-bottom:100px}.showroom-content .section-heading{max-width:650px;margin-bottom:35px}.contact-cta{background:var(--sand);text-align:center}.contact-inner{padding-block:clamp(100px,12vw,180px)}.contact-inner h2{font-size:clamp(58px,8vw,112px);max-width:850px;margin:25px auto 35px}.hero-with-image ~ *{} :global(body:has(.hero-with-image) .header-transparent:not(.is-scrolled)){color:white} :global(body.menu-open:has(.hero-with-image) .header-transparent:not(.is-scrolled)){color:var(--charcoal)}
+@media(max-width:800px){.hero-inner{padding-top:130px;padding-bottom:120px}.hero h1{font-size:clamp(58px,11vw,90px)}.introduction{grid-template-columns:1fr;gap:28px}.intro-image{grid-column:1;margin-top:0}.intro-bottom{margin-top:30px}.selected-grid{gap:24px}.selected-item-portrait{padding-top:60px}.expertise{grid-template-columns:1fr;gap:50px}.service-row,.service-row-flip{grid-template-columns:1fr}.service-row-flip .service-visual{order:0}.film-layout{gap:6%}}
+@media(max-width:560px){.hero{min-height:100svh}.hero-actions{gap:8px 25px}.intro-bottom{display:block}.intro-bottom :global(.button-editorial){margin-top:20px}.section-top{align-items:start;flex-direction:column}.selected-grid{grid-template-columns:1fr}.selected-item-portrait{padding-top:0;margin-left:18%}.film-layout{grid-template-columns:1fr;gap:40px}.film-video{width:80%;margin:auto}.details-image{aspect-ratio:4/3}.showroom{min-height:65vh}.contact-inner h2{font-size:clamp(55px,13vw,80px)}}
+/* Hero composition and centered scroll region */
+.hero-copy{animation:none}.hero{color:var(--charcoal)}.hero-with-image{color:var(--charcoal);background:var(--ivory)}.hero-media:after{background:rgba(246,243,237,.88)}.hero-inner{padding-top:190px;padding-bottom:150px}.hero-copy{max-width:1100px}.hero h1{font-size:clamp(54px,7.3vw,105px);max-width:none;line-height:1.02}.hero-line{display:block}.hero h1 em{font-style:italic;font-weight:400;color:#927f70}.scroll-indicator{left:50%;bottom:max(24px, env(safe-area-inset-bottom));transform:translateX(-50%);min-height:44px;min-width:44px;justify-content:center;white-space:nowrap}.hero-with-image :global(.button-editorial:hover){color:inherit}.hero-with-image :global(.button-primary:hover){color:var(--ivory)} :global(body:has(.hero-with-image) .header-transparent:not(.is-scrolled)){color:var(--charcoal)}
+@media(max-width:800px){.hero-inner{padding-top:130px;padding-bottom:130px}.hero h1{font-size:clamp(48px,7.3vw,65px)}}
+@media(max-width:560px){.hero-inner{padding-top:115px;padding-bottom:115px}.hero h1{font-size:clamp(43px,9vw,52px)}.hero-kicker{margin-bottom:24px}.hero-description{margin-top:24px}.hero-actions{margin-top:20px;gap:12px 24px}.scroll-indicator{bottom:max(16px, env(safe-area-inset-bottom))}}
+@media(max-height:600px){.hero-inner{padding-bottom:65px}.scroll-indicator{display:none}}
+/* Keep single-item and text-led sections deliberate while the portfolio grows. */
+.selected-grid-single{grid-template-columns:minmax(0,1fr);max-width:960px}.selected-grid-single .selected-item{max-width:960px}.film-layout{gap:clamp(38px,7vw,10%)}.film-image{margin-top:34px}.film-video video{max-height:72vh}.expertise{grid-template-columns:minmax(260px,.8fr) minmax(0,1.2fr);gap:clamp(45px,7vw,120px);align-items:start}.expertise>div:first-child{position:sticky;top:120px}
+@media(max-width:800px){.expertise>div:first-child{position:static}}
+@media(max-width:800px){.expertise{grid-template-columns:1fr;gap:42px}.service-row,.service-row-flip{grid-template-columns:1fr}.service-row-flip .service-visual{order:0}.service-copy{width:100%}.service-row p{max-width:none}}
+/* Warm ivory scrim on the left; Studio ink for every line that sits on the room. */
+.hero-with-image{color:#2d231c}
+.hero-with-image .hero-media:after,.hero-with-video .hero-media:after{background:linear-gradient(90deg,rgba(246,243,237,.82) 0%,rgba(246,243,237,.67) 38%,rgba(246,243,237,.27) 64%,rgba(246,243,237,0) 82%)}
+.hero-with-image h1,.hero-with-image .hero-description,.hero-with-image .hero-kicker,.hero-with-image .scroll-indicator{color:#2d231c;text-shadow:none}
+.hero-with-image h1 em{color:#8d623c}
+.hero-with-image :global(.button-primary){color:#2d231c;border-color:#2d231c}
+.hero-with-image :global(.button-primary:hover){background:#2d231c;color:var(--ivory)}
+.hero-with-image :global(.button-text){color:#2d231c}
+.hero-with-image :global(.button-text::after){border-color:#2d231c}
+:global(body:has(.hero-with-image) .header-transparent:not(.is-scrolled)){color:#2d231c}
+:global(body.menu-open:has(.hero-with-image) .header-transparent:not(.is-scrolled)){color:var(--charcoal)}
+@media(max-width:560px){.hero-media :global(img){object-position:60% center}}
+/* Keep the two hero actions together, including on narrow phones. */
+.hero-actions{align-items:center;flex-wrap:nowrap}
+@media(max-width:560px){
+  .hero-actions{gap:12px}
+  .hero-actions > span{min-width:0}
+  .hero-actions :global(.button-editorial){font-size:9px;letter-spacing:.08em}
+  .hero-actions :global(.button-primary){padding-inline:12px;gap:8px;white-space:nowrap}
+  .hero-actions :global(.button-text){padding-right:15px}
+  .hero-actions :global(.button-text::after){width:5px;height:5px}
+}
+/* Final calm hero and compact expertise layout. */
+.hero-with-video .hero-media:after{background:linear-gradient(90deg,rgba(18,16,15,.62),rgba(18,16,15,.46) 45%,rgba(18,16,15,.18) 75%,rgba(18,16,15,.08))}.hero-with-image h1,.hero-with-image .hero-description,.hero-with-image .scroll-indicator{color:var(--ivory);text-shadow:0 2px 18px rgba(0,0,0,.35)}.hero-with-image h1 em{color:#f3d5aa}.hero-with-image .hero-kicker{display:inline-flex;width:max-content;max-width:100%;padding:8px 12px;border-radius:999px;background:rgba(246,243,237,.74);backdrop-filter:blur(10px);color:#2d231c;text-shadow:none}.hero-with-image :global(.button-primary){color:var(--ivory);border-color:var(--ivory)}.hero-with-image :global(.button-text){color:var(--ivory)}.hero-with-image :global(.button-text::after){border-color:var(--ivory)}:global(body:has(.hero-with-image) .site-header.header-transparent:not(.is-scrolled)){color:var(--ivory);background:rgba(18,16,15,.16);backdrop-filter:blur(10px)}
+.service-list{display:grid;gap:0}.service-accordion{border-top:1px solid var(--sand)}.service-accordion summary{display:grid;grid-template-columns:32px 96px 1fr 26px;align-items:center;gap:16px;padding:18px 0;cursor:pointer;list-style:none}.service-accordion summary::-webkit-details-marker{display:none}.service-thumb{width:96px;aspect-ratio:4/3}.service-thumb :global(img){width:100%;height:100%;object-fit:cover}.service-title{font:400 clamp(28px,2.6vw,42px)/1.05 var(--font-serif)}.service-toggle{font-size:28px;justify-self:end}.service-accordion[open] .service-toggle{transform:rotate(45deg)}.service-detail{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;padding:0 0 22px 144px}.service-detail p{color:#3a322b;max-width:40rem;line-height:1.7;margin:0}.film-video{width:100%}@media(max-width:800px){.expertise{grid-template-columns:1fr;gap:42px}.service-accordion summary{grid-template-columns:26px 72px 1fr 22px;gap:12px}.service-thumb{width:72px}.service-detail{grid-template-columns:1fr;padding-left:0}.service-detail :global(.button-editorial){justify-self:start}}
+.hero-with-video .hero-media :global(img),.hero-with-video .hero-background-video{filter:brightness(1.08) contrast(1.03) saturate(1.03)}.hero-with-image h1{color:#fff;text-shadow:0 3px 20px rgba(0,0,0,.56)}.hero-with-image .hero-description,.hero-with-image .scroll-indicator{color:#fff;opacity:1;text-shadow:0 2px 14px rgba(0,0,0,.62)}.hero-with-image .hero-description{font-weight:500}.hero-with-image .hero-kicker{font-weight:700}.hero-with-image .hero-actions{width:max-content;max-width:100%;padding:0;background:none;box-shadow:none;backdrop-filter:none}.hero-with-image .hero-primary-action{display:inline-flex;padding:8px 10px;border-radius:14px;background:rgba(25,21,18,.34);backdrop-filter:blur(8px);box-shadow:0 8px 28px rgba(0,0,0,.14)}.hero-with-image .hero-actions :global(.button-text){text-shadow:0 2px 10px rgba(0,0,0,.55);font-weight:700}:global(body:has(.hero-with-image) .site-header.header-transparent:not(.is-scrolled)){background:transparent;backdrop-filter:none}.scroll-indicator{flex-direction:column;gap:8px;align-items:center}.scroll-drop{display:block;width:11px;height:20px;border:1.5px solid currentColor;border-radius:50% 50% 58% 58%;transform:none;position:relative;margin:0}.scroll-drop:after{content:'';position:absolute;left:50%;top:4px;width:1px;height:9px;background:currentColor;transform:translateX(-50%);border-radius:1px}.introduction{grid-template-columns:1fr;gap:28px}.intro-label{padding-top:0}.intro-content{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,.75fr);gap:clamp(30px,6vw,100px);align-items:end}.intro-content .intro-bottom{margin-top:0;display:block}.intro-content .intro-bottom :global(.button-editorial){margin-top:28px}.intro-image{grid-column:1;max-width:100%;margin-top:0}@media(max-width:800px){.intro-content{grid-template-columns:1fr}.intro-content .intro-bottom{margin-top:24px}}
+.film-section{padding-block:clamp(76px,9vw,130px)}.film-heading{display:flex;align-items:end;justify-content:space-between;gap:40px;margin-bottom:34px}.film-heading .eyebrow{color:var(--taupe);margin:0 0 10px}.film-heading .section-heading{margin:0;max-width:850px}.film-video{width:100%;max-width:none}.film-video video{width:100%;max-height:none;aspect-ratio:16/9;object-fit:cover}.expertise{display:block}.expertise-header{display:flex;align-items:end;justify-content:space-between;gap:40px;margin-bottom:36px}.expertise-header .eyebrow{color:var(--taupe);margin:0 0 10px}.expertise-header .section-heading{margin:0;max-width:850px}.expertise>div:first-child{position:static}@media(max-width:800px){.film-heading,.expertise-header{display:block}.film-heading .section-heading,.expertise-header .section-heading{margin-top:18px}.film-video{width:100%}}
+/* Final hero contrast: the action surface belongs inside the bordered primary button. */
+.hero-with-image h1,.hero-with-image .hero-description,.hero-with-image .hero-actions :global(.button-text),.hero-with-image .scroll-indicator{color:#fff!important;opacity:1!important}.hero-with-image .hero-actions :global(.button-text){text-shadow:0 2px 12px rgba(0,0,0,.72)}.hero-with-image .hero-primary-action{padding:0;background:none;box-shadow:none;backdrop-filter:none}.hero-with-image .hero-primary-action :global(.button-primary){background:rgba(25,21,18,.42);backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,.16);color:#fff!important;border-color:rgba(255,255,255,.9)}
+.scroll-indicator{bottom:max(52px,calc(env(safe-area-inset-bottom) + 32px))}@media(max-width:560px){.scroll-indicator{bottom:max(42px,calc(env(safe-area-inset-bottom) + 24px))}}
+</style>
+
+<style>.hero-with-image .hero-media:after,.hero-with-video .hero-media:after{background:linear-gradient(90deg,rgba(20,18,16,.76),rgba(20,18,16,.57) 55%,rgba(20,18,16,.15))}.hero-with-image .hero-kicker{background:var(--ivory);color:var(--charcoal)}.hero-with-image h1 em{color:#f3d5aa}.hero h1{overflow-wrap:anywhere}</style>

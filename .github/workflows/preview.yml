@@ -1,0 +1,46 @@
+name: Private preview
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: private-preview
+  cancel-in-progress: false
+jobs:
+  deploy:
+    environment: preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      PREVIEW_NAME: ${{ vars.PREVIEW_NAME }}
+      PREVIEW_DATABASE_ID: ${{ vars.PREVIEW_DATABASE_ID }}
+      PREVIEW_DATABASE_NAME: ${{ vars.PREVIEW_DATABASE_NAME }}
+      PREVIEW_MEDIA_BUCKET: ${{ vars.PREVIEW_MEDIA_BUCKET }}
+      PREVIEW_SESSION_ID: ${{ vars.PREVIEW_SESSION_ID }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm validate
+      - run: pnpm test
+      - run: pnpm build
+      - run: node scripts/configure-preview.mjs
+      - run: node scripts/preview-config.mjs
+      - name: Dry-run the private preview
+        run: pnpm exec wrangler deploy --dry-run --config dist/server/wrangler.preview.json
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Deploy the private preview
+        run: pnpm exec wrangler deploy --config dist/server/wrangler.preview.json
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Install private preview access secret
+        run: node -e 'if(!process.env.PREVIEW_AUTH)process.exit(1);process.stdout.write(JSON.stringify({PREVIEW_AUTH:process.env.PREVIEW_AUTH}))' | pnpm exec wrangler secret bulk --config dist/server/wrangler.preview.json
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PREVIEW_AUTH: ${{ secrets.PREVIEW_AUTH }}

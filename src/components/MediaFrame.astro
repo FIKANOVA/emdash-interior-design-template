@@ -1,0 +1,7 @@
+---
+import { Image } from 'emdash/ui';
+import type { Project } from '../../emdash-env';
+interface Props { image?: Project['image']; video?: string; poster?: string; ratio?: 'landscape' | 'portrait' | 'wide' | 'square'; label?: string }
+const { image, video, poster, ratio = 'landscape', label } = Astro.props;
+---
+<div class:list={['media-frame',`ratio-${ratio}`]}>{video ? <video src={video} poster={poster} controls playsinline aria-label={label || 'Video'}></video> : image && <Image image={image}/>}</div>

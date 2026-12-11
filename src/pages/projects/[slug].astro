@@ -1,0 +1,64 @@
+---
+import { getEmDashEntry, getEmDashCollection } from 'emdash';
+import { Image } from 'emdash/ui';
+import RichText from '../../components/ui/RichText.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import EditorialButton from '../../components/EditorialButton.astro';
+import NativeVideo from '../../components/NativeVideo.astro';
+
+const { slug } = Astro.params;
+if (!slug) return Astro.rewrite('/404');
+const { entry, cacheHint } = await getEmDashEntry('projects', slug);
+Astro.cache.set(cacheHint);
+if (!entry) { Astro.response.status = 404; return Astro.rewrite('/404'); }
+const { entries, cacheHint: projectsHint } = await getEmDashCollection('projects');
+Astro.cache.set(projectsHint);
+const projects = [...entries].sort((a,b) => (a.data.display_order ?? 9999) - (b.data.display_order ?? 9999) || a.data.title.localeCompare(b.data.title) || a.id.localeCompare(b.id));
+const index = projects.findIndex(project => project.id === entry.id);
+const previous = index > 0 ? projects[index - 1] : undefined;
+const next = index >= 0 ? projects[index + 1] : undefined;
+const related = projects.filter(project => project.id !== entry.id && project.data.image).sort((a,b) => Number(b.data.category === entry.data.category && !!entry.data.category) - Number(a.data.category === entry.data.category && !!entry.data.category)).slice(0,3);
+const page = entry.data;
+const gallery = [page.gallery_image_1, page.gallery_image_2, page.gallery_image_3].filter((image): image is NonNullable<typeof image> => Boolean(image?.src));
+const video = page.cover_video?.url || page.cover_video?.src;
+---
+<SiteLayout title={page.title} description={page.description} image={page.image?.src} content={{collection:'projects',id:page.id,slug:entry.id}}>
+  <section class="project-heading container">
+    <a class="back-link" href="/projects">← Back to Projects</a>
+    {page.category && <p class="eyebrow" {...entry.edit.category}>{page.category}</p>}
+    <h1 class="editorial-heading" {...entry.edit.title}>{page.title}</h1>
+    {page.location && <p class="location" {...entry.edit.location}>{page.location}</p>}
+  </section>
+  {page.image && <div class="hero-image" {...entry.edit.image}><Image image={page.image} priority/></div>}
+  {(page.description || page.story) && <section class="project-intro container"><p class="eyebrow">The project</p><div>{page.description && <p class="intro-text" {...entry.edit.description}>{page.description}</p>}{page.story && <div class="story" {...entry.edit.story}><RichText value={page.story}/></div>}</div></section>}
+  {video && page.image?.src && <section class="project-film container" aria-label="Project film" {...entry.edit.cover_video}><NativeVideo mp4={video} poster={page.image.src} title={`Film for ${page.title}`} /></section>}
+  {gallery.length > 0 && <section class="gallery container" aria-label="Project gallery"><div class="gallery-grid">{gallery.map((image, i) => <button class:list={['gallery-item', {'gallery-wide': i === 0}]} type="button" data-gallery-src={image.src} data-gallery-alt={image.alt || page.title} aria-label={`Open image ${i + 1} of ${gallery.length}: ${image.alt || page.title}`}><Image image={image}/></button>)}</div></section>}
+  {(page.material_name || page.material_description || page.material_image) && <section class="details container"><div class="details-copy"><p class="eyebrow">Materials &amp; finishes</p><h2 class="editorial-heading">The Details.</h2>{page.material_name && <h3 {...entry.edit.material_name}>{page.material_name}</h3>}{page.material_description && <p {...entry.edit.material_description}>{page.material_description}</p>}</div>{page.material_image && <div class="details-image" {...entry.edit.material_image}><Image image={page.material_image}/></div>}</section>}
+  {related.length > 0 && <section class="related container"><div class="related-heading"><h2 class="editorial-heading">Explore More Spaces.</h2><EditorialButton href="/projects" variant="text">All Projects</EditorialButton></div><div class="related-grid">{related.map(project => <article><a class="related-image" href={`/projects/${project.id}`} aria-label={`View ${project.data.title}`}><Image image={project.data.image!}/></a>{project.data.category && <p class="eyebrow">{project.data.category}</p>}<h3 class="editorial-heading"><a href={`/projects/${project.id}`}>{project.data.title}</a></h3></article>)}</div></section>}
+  {(previous || next) && <nav class="project-nav container" aria-label="Project navigation">{previous ? <a href={`/projects/${previous.id}`}>← Previous Project <span>{previous.data.title}</span></a> : <span></span>}{next && <a href={`/projects/${next.id}`}>Next Project → <span>{next.data.title}</span></a>}</nav>}
+  <section class="project-closing"><div class="container"><h2 class="editorial-heading">Have a Space in Mind?</h2><p>Let's explore the possibilities for yours.</p><EditorialButton href="/contact" variant="primary">Start a Conversation</EditorialButton></div></section>
+  {gallery.length > 0 && <dialog class="viewer" aria-label="Project image viewer"><div class="viewer-top"><span class="viewer-count" aria-live="polite"></span><button type="button" class="viewer-close" aria-label="Close image viewer">Close ×</button></div><div class="viewer-body"><button type="button" class="viewer-prev" aria-label="Previous image">←</button><figure><img class="viewer-image" alt=""/><figcaption class="viewer-caption"></figcaption></figure><button type="button" class="viewer-next" aria-label="Next image">→</button></div><p class="viewer-loading" role="status" hidden>Loading image…</p></dialog>}
+</SiteLayout>
+<script>
+const dialog = document.querySelector<HTMLDialogElement>('.viewer');
+const items = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-gallery-src]'));
+const image = dialog?.querySelector<HTMLImageElement>('.viewer-image');
+const caption = dialog?.querySelector<HTMLElement>('.viewer-caption');
+const count = dialog?.querySelector<HTMLElement>('.viewer-count');
+const loading = dialog?.querySelector<HTMLElement>('.viewer-loading');
+let current = 0; let origin: HTMLButtonElement | undefined; let startX = 0;
+function show(index: number) { if (!image || !items.length) return; current = (index + items.length) % items.length; const item = items[current]; if (loading) loading.hidden = false; image.alt = item.dataset.galleryAlt || ''; image.src = item.dataset.gallerySrc || ''; if (caption) caption.textContent = image.alt; if (count) count.textContent = `${current + 1} / ${items.length}`; }
+image?.addEventListener('load', () => { if (loading) loading.hidden = true; });
+image?.addEventListener('error', () => { if (loading) { loading.hidden = false; loading.textContent = 'Unable to load image.'; } });
+items.forEach((item, i) => item.addEventListener('click', () => { if (!dialog) return; origin = item; show(i); dialog.showModal(); document.body.classList.add('viewer-open'); dialog.querySelector<HTMLButtonElement>('.viewer-close')?.focus(); }));
+dialog?.querySelector('.viewer-close')?.addEventListener('click', () => dialog.close());
+dialog?.querySelector('.viewer-prev')?.addEventListener('click', () => show(current - 1));
+dialog?.querySelector('.viewer-next')?.addEventListener('click', () => show(current + 1));
+dialog?.addEventListener('close', () => { document.body.classList.remove('viewer-open'); origin?.focus(); });
+dialog?.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(current - 1); if (e.key === 'ArrowRight') show(current + 1); });
+dialog?.addEventListener('touchstart', e => { startX = e.changedTouches[0].clientX; }, {passive:true});
+dialog?.addEventListener('touchend', e => { const diff = e.changedTouches[0].clientX - startX; if (Math.abs(diff) > 60) show(current + (diff < 0 ? 1 : -1)); }, {passive:true});
+</script>
+<style>
+.project-heading{padding-top:clamp(150px,17vw,230px);padding-bottom:clamp(50px,6vw,90px)}.back-link{display:inline-flex;align-items:center;min-height:44px;font-size:11px;text-transform:uppercase;letter-spacing:.12em;margin-bottom:clamp(30px,5vw,70px)}.back-link:hover{text-decoration:underline}.project-heading .eyebrow,.location{color:var(--taupe)}.project-heading h1{font-size:clamp(55px,9vw,130px);margin:18px 0;overflow-wrap:anywhere}.location{margin:0}.hero-image{width:100%;background:var(--sand)}.hero-image :global(img){display:block;width:100%;height:auto;max-height:85vh;object-fit:contain}.project-intro{display:grid;grid-template-columns:1fr 2fr;gap:clamp(30px,8vw,140px);padding-block:clamp(75px,10vw,150px)}.project-intro .eyebrow{color:var(--taupe)}.intro-text{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,3.4vw,48px);line-height:1.25;margin:0;max-width:850px}.story{max-width:680px;line-height:1.9;white-space:pre-line;color:var(--taupe);margin:32px 0 0}.project-film{padding-block:clamp(35px,6vw,90px);display:flex;justify-content:center}.project-film video{display:block;width:auto;max-width:100%;max-height:80vh;height:auto;background:var(--charcoal)}.gallery{padding-block:clamp(50px,8vw,120px)}.gallery-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,64px);align-items:start}.gallery-item{border:0;padding:0;display:block;width:100%;background:transparent;cursor:zoom-in;overflow:hidden}.gallery-wide{grid-column:1/-1}.gallery-item :global(img){display:block;width:100%;height:auto;transition:transform 450ms ease}.details{display:grid;grid-template-columns:1fr 1.2fr;gap:clamp(40px,8vw,130px);align-items:center;padding-block:clamp(65px,10vw,150px);border-top:1px solid var(--sand)}.details h2,.related h2,.project-closing h2{font-size:clamp(48px,6vw,88px);margin:20px 0 30px}.details h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase}.details-copy>p:not(.eyebrow){line-height:1.8;color:var(--taupe);max-width:450px;white-space:pre-line}.details-image :global(img){display:block;width:100%;height:auto}.related{padding-block:clamp(75px,10vw,150px);border-top:1px solid var(--sand)}.related-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:40px}.related-heading h2{margin:0}.related-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,50px)}.related-image{display:block;overflow:hidden;aspect-ratio:4/3;background:var(--sand)}.related-image :global(img){display:block;width:100%;height:100%;object-fit:cover;transition:transform 450ms ease}.related .eyebrow{color:var(--taupe);margin:20px 0 8px}.related h3{font-size:clamp(28px,3vw,42px);margin:0}.project-nav{border-top:1px solid var(--sand);display:flex;justify-content:space-between;gap:24px;padding-block:40px 70px}.project-nav a{font-size:11px;text-transform:uppercase;letter-spacing:.12em;min-height:44px}.project-nav a:last-child{text-align:right}.project-nav span{display:block;font-family:'Cormorant Garamond',serif;font-size:24px;letter-spacing:0;text-transform:none;margin-top:10px}.project-closing{text-align:center;background:var(--sand);padding-block:clamp(80px,11vw,160px)}.project-closing p{color:var(--taupe);margin:0 0 32px}.viewer{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:clamp(16px,3vw,40px);background:var(--charcoal);color:var(--ivory,#f6f3ed)}.viewer::backdrop{background:rgba(0,0,0,.85)}.viewer[open]{display:flex;flex-direction:column}.viewer-top{display:flex;justify-content:space-between;align-items:center}.viewer button{background:none;color:inherit;border:0;min-width:44px;min-height:44px;cursor:pointer;font:inherit}.viewer button:focus-visible{outline:2px solid white;outline-offset:3px}.viewer-body{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:clamp(5px,2vw,30px)}.viewer figure{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;max-height:100%;flex:1}.viewer-image{display:block;max-width:100%;max-height:calc(100vh - 160px);object-fit:contain}.viewer-caption{font-size:12px;margin-top:12px;text-align:center}.viewer-loading{text-align:center}.viewer-prev,.viewer-next{font-size:24px!important}:global(body.viewer-open){overflow:hidden}@media(hover:hover){.gallery-item:hover :global(img),.related-image:hover :global(img){transform:scale(1.025)}}@media(max-width:700px){.project-heading{padding-top:145px}.project-intro,.details{grid-template-columns:1fr;gap:20px}.gallery-grid{grid-template-columns:1fr;gap:24px}.gallery-wide{grid-column:auto}.related-heading{align-items:start;flex-direction:column}.related-grid{grid-template-columns:1fr;gap:45px}.project-nav span{font-size:20px}.viewer{padding:12px}.viewer-body{gap:0}.viewer-body button{min-width:44px}}@media(prefers-reduced-motion:reduce){.gallery-item :global(img),.related-image :global(img){transition:none}}
+</style>

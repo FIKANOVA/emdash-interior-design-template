@@ -1,0 +1,25 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.env
+.env.*
+!.env.example
+.dev.vars*
+data.db*
+uploads/
+.emdash/
+coverage/
+
+wrangler.preview.json
+.test-state/
+artifacts/private/
+
+# Local planning, operator material and verification evidence.
+/AGENTS.md
+/SPEC.md
+/PROGRESS.md
+/REVIEW.md
+/RELEASE.md
+/docs/release/
+/artifacts/

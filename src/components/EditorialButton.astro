@@ -1,0 +1,5 @@
+---
+interface Props { href: string; variant?: 'primary' | 'text' | 'dark' | 'action' }
+const { href, variant = 'text' } = Astro.props;
+---
+<a class:list={['button-editorial', `button-${variant}`]} href={href}><slot />{(variant === 'primary' || variant === 'dark') && <span aria-hidden="true">→</span>}</a>

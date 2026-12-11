@@ -1,0 +1,49 @@
+---
+import { getEmDashEntry, getEmDashCollection } from 'emdash';
+import { Image } from 'emdash/ui';
+import { pageDefaults } from '../utils/defaults';
+import RichText from '../components/ui/RichText.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import EditorialButton from '../components/EditorialButton.astro';
+
+const { entry, cacheHint } = await getEmDashEntry('pages', 'services');
+Astro.cache.set(cacheHint);
+const { entries, cacheHint: servicesHint } = await getEmDashCollection('services');
+Astro.cache.set(servicesHint);
+const page = entry?.data ?? pageDefaults('services');
+const services = [...entries].sort ( (a, b) => (a.data.display_order ?? 9999) - (b.data.display_order ?? 9999) || a.data.title.localeCompare(b.data.title));
+const enquiryLink = (slug: string, url?: string) => url && (url.startsWith('/') && !url.startsWith('//') && !url.includes('\\') || url.startsWith('https://')) ? url : `/contact?service=${encodeURIComponent(slug)}`;
+---
+<SiteLayout title={page.title} description={page.description || page.services_intro} content={{collection:'pages', id:page.id, slug:entry?.id}}>
+  <section class:list={['services-hero container', {'has-image': page.services_hero_image}]}>
+    <div class="hero-copy">
+      <p class="eyebrow">Our expertise</p>
+      <h1 class="editorial-heading" {...entry?.edit.services_heading}>{page.services_heading}</h1>
+      <p class="hero-intro" {...entry?.edit.services_intro}>{page.services_intro}</p>
+      {services.length > 0 && <a class="hero-index" href="#services-list">Explore our expertise <span aria-hidden="true">↓</span></a>}
+    </div>
+    {page.services_hero_image && <div class="hero-image media-frame" {...entry?.edit.services_hero_image}><Image image={page.services_hero_image} priority/></div>}
+  </section>
+
+  {services.length === 0 && <p class="container">Services will appear here when published in EmDash.</p>}
+  {services.length > 0 && <section class="services-list container" id="services-list" aria-label="Our services">
+    {services.map((service, index) => <article class:list={['service', {'reverse': index % 2 === 1, 'without-image': !service.data.featured_image}]}>
+      {service.data.featured_image && <div class="service-image media-frame" {...service.edit.featured_image}><Image image={service.data.featured_image}/></div>}
+      <div class="service-copy"><p class="eyebrow service-number">{String(index + 1).padStart(2, '0')} / Our expertise</p><h2 class="editorial-heading" {...service.edit.title}>{service.data.title}</h2>
+        {service.data.introduction && <p class="service-intro" {...service.edit.introduction}>{service.data.introduction}</p>}
+        {service.data.description && <p class="service-description" {...service.edit.description}>{service.data.description}</p>}
+        <EditorialButton href={enquiryLink(service.id, service.data.enquiry_url)}>Enquire About This Service</EditorialButton>
+      </div>
+      {service.data.supporting_image && <div class="service-support media-frame" {...service.edit.supporting_image}><Image image={service.data.supporting_image}/></div>}
+    </article>)}
+  </section>}
+
+  {page.services_details_image && <section class="details container editorial-section"><div class="details-heading"><p class="eyebrow">Materials &amp; details</p><h2 class="editorial-heading">The Details Make the Difference.</h2>{page.services_details_copy && <div class="details-copy" {...entry?.edit.services_details_copy}><RichText value={page.services_details_copy}/></div>}</div><div class="details-grid"><div class="details-main media-frame" {...entry?.edit.services_details_image}><Image image={page.services_details_image}/></div>{(page.services_details_image_2 || page.services_details_image_3) && <div class="details-support">{page.services_details_image_2 && <div class="media-frame" {...entry?.edit.services_details_image_2}><Image image={page.services_details_image_2}/></div>}{page.services_details_image_3 && <div class="media-frame" {...entry?.edit.services_details_image_3}><Image image={page.services_details_image_3}/></div>}</div>}</div></section>}
+
+  <section class="services-closing"><div class="container closing-inner"><p class="eyebrow">Begin a conversation</p><h2 class="editorial-heading" {...entry?.edit.services_cta_heading}>{page.services_cta_heading}</h2><p {...entry?.edit.services_cta_copy}>{page.services_cta_copy}</p><EditorialButton href="/contact" variant="primary">Start a Conversation</EditorialButton></div></section>
+</SiteLayout>
+<style>
+.services-hero{padding-top:clamp(190px,20vw,280px);padding-bottom:clamp(90px,10vw,150px);min-height: min(760px, 85svh);display:flex;align-items:center}.services-hero.has-image{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,7vw,110px);align-items:center}.hero-copy{max-width:780px}.hero-copy .eyebrow,.service-number,.details-heading .eyebrow{color:var(--taupe);margin:0 0 30px}.hero-copy h1{font-size:clamp(64px,8.7vw,126px);margin:0;max-width:760px}.hero-intro{font-size:clamp(15px,1.3vw,18px);line-height:1.85;max-width:470px;color:var(--taupe);margin:36px 0 0}.hero-index{display:inline-flex;gap:24px;align-items:center;min-height:44px;margin-top:35px;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}.hero-image{aspect-ratio:4/5;width:100%;max-width:500px;justify-self:end}.services-list{padding-bottom:clamp(80px,10vw,150px)}.service{border-top:1px solid var(--sand);padding-block:clamp(65px,8vw,120px);display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(45px,9vw,140px);align-items:center}.service.reverse{grid-template-columns:.85fr 1.15fr}.service.reverse .service-image{order:2}.service.reverse .service-copy{order:1}.service-image{aspect-ratio:4/5}.service-copy{max-width:460px}.service-copy h2,.details-heading h2{font-size:clamp(48px,5.5vw,80px);margin:0 0 30px}.service-intro{font:400 clamp(23px,2.3vw,32px)/1.25 var(--font-serif);margin:0 0 22px}.service-description,.details-copy{color:var(--taupe);line-height:1.9;white-space:pre-line}.service-copy :global(.button-editorial){margin-top:20px}.service-support{grid-column:2;justify-self:end;width:65%;aspect-ratio:4/3}.service.reverse .service-support{grid-column:1;order:3;justify-self:start}.service.without-image{display:block}.service.without-image .service-copy{max-width:700px}.details{border-top:1px solid var(--sand);padding-top:clamp(80px,10vw,150px)}.details-heading{max-width:740px;margin-bottom:55px}.details-copy{max-width:470px}.details-grid{display:grid;grid-template-columns:2fr 1fr;gap:clamp(20px,4vw,60px);align-items:start}.details-main{aspect-ratio:4/3}.details-support{display:grid;gap:clamp(20px,4vw,60px)}.details-support .media-frame{aspect-ratio:4/5}.details-grid:not(:has(.details-support)){grid-template-columns:1fr}.details-grid:not(:has(.details-support)) .details-main{aspect-ratio:16/8}.services-closing{background:var(--sand);text-align:center}.closing-inner{padding-block:clamp(85px,11vw,160px)}.closing-inner .eyebrow{color:var(--taupe)}.closing-inner h2{font-size:clamp(52px,7.5vw,105px);margin:28px auto;max-width:850px}.closing-inner p:not(.eyebrow){color:var(--taupe);margin:0 auto 32px}.service-image :global(img),.service-support :global(img),.details :global(img){transition:transform 450ms ease}@media(hover:hover){.service-image:hover :global(img),.service-support:hover :global(img),.details .media-frame:hover :global(img){transform:scale(1.025)}}
+@media(max-width:820px){.services-hero{min-height:0;padding-top:160px;padding-bottom:90px}.services-hero.has-image{grid-template-columns:1fr;gap:45px}.hero-image{aspect-ratio:4/3}.service,.service.reverse{grid-template-columns:1fr 1fr;gap:40px}.details-grid{gap:24px}}
+@media(max-width:600px){.services-hero{padding-top:145px;padding-bottom:75px}.hero-copy h1{font-size:clamp(58px,12vw,75px)}.hero-intro{margin-top:25px}.service,.service.reverse{grid-template-columns:1fr;gap:30px;padding-block:65px}.service.reverse .service-image,.service.reverse .service-copy{order:initial}.service-image{aspect-ratio:4/3}.service-support,.service.reverse .service-support{grid-column:1;order:initial;width:70%}.details-grid{grid-template-columns:1fr}.details-support{grid-template-columns:1fr 1fr;gap:16px}.details-grid:not(:has(.details-support)) .details-main{aspect-ratio:4/3}.details-heading{margin-bottom:35px}.closing-inner h2{font-size:clamp(50px,11vw,70px)}}
+</style>

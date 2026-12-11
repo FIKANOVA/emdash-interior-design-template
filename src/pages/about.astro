@@ -1,0 +1,25 @@
+---
+import { getEmDashEntry } from 'emdash';
+import { Image } from 'emdash/ui';
+import { pageDefaults } from '../utils/defaults';
+import RichText from '../components/ui/RichText.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import EditorialButton from '../components/EditorialButton.astro';
+const { entry, cacheHint } = await getEmDashEntry('pages', 'about');
+Astro.cache.set(cacheHint);
+const page = entry?.data ?? pageDefaults('about');
+---
+<SiteLayout title={page.title} description={page.description} content={{collection:'pages', id:page.id, slug:entry?.id}}>
+  <section class="about-hero container">
+    <div class="about-hero-copy"><p class="eyebrow">About / Our studio</p><h1 class="editorial-heading" {...entry?.edit.about_heading}>{page.about_heading}</h1></div>
+    {page.about_hero_image && <div class="about-hero-image media-frame" {...entry?.edit.about_hero_image}><Image image={page.about_hero_image} priority/></div>}
+  </section>
+  <section class="about-intro container editorial-section"><p class="eyebrow">Our perspective</p><p class="intro-text" {...entry?.edit.about_intro}>{page.about_intro}</p></section>
+  {(page.about_approach_heading || page.about_approach_copy || page.about_approach_image) && <section class="about-feature container editorial-section"><div class="feature-copy"><p class="eyebrow">Our approach</p>{page.about_approach_heading && <h2 class="editorial-heading" {...entry?.edit.about_approach_heading}>{page.about_approach_heading}</h2>}{page.about_approach_copy && <div {...entry?.edit.about_approach_copy}><RichText value={page.about_approach_copy}/></div>}</div>{page.about_approach_image && <div class="media-frame feature-image" {...entry?.edit.about_approach_image}><Image image={page.about_approach_image}/></div>}</section>}
+  {(page.about_details_heading || page.about_details_copy || page.about_details_image) && <section class="about-feature about-feature-reverse container editorial-section">{page.about_details_image && <div class="media-frame feature-image" {...entry?.edit.about_details_image}><Image image={page.about_details_image}/></div>}<div class="feature-copy"><p class="eyebrow">Materials &amp; details</p>{page.about_details_heading && <h2 class="editorial-heading" {...entry?.edit.about_details_heading}>{page.about_details_heading}</h2>}{page.about_details_copy && <div {...entry?.edit.about_details_copy}><RichText value={page.about_details_copy}/></div>}</div></section>}
+  {(page.about_story_heading || page.about_story_copy) && <section class="about-story container editorial-section"><p class="eyebrow">Our story</p>{page.about_story_heading && <h2 class="editorial-heading" {...entry?.edit.about_story_heading}>{page.about_story_heading}</h2>}{page.about_story_copy && <div {...entry?.edit.about_story_copy}><RichText value={page.about_story_copy}/></div>}</section>}
+  <section class="about-closing"><div class="container"><p class="eyebrow">Discover more</p><h2 class="editorial-heading">Let's Talk About Your Space.</h2><div class="closing-actions"><EditorialButton href="/contact" variant="primary">Get in Touch</EditorialButton><EditorialButton href="/projects">View Our Work</EditorialButton></div></div></section>
+</SiteLayout>
+<style>
+.about-hero{padding-top:clamp(160px,18vw,250px);padding-bottom:clamp(55px,7vw,110px)}.about-hero-copy{max-width:850px}.about-hero .eyebrow,.about-intro .eyebrow,.feature-copy .eyebrow,.about-story .eyebrow{color:var(--taupe)}.about-hero h1{font-size:clamp(58px,9vw,128px);max-width:850px;margin:30px 0 0}.about-hero-image{aspect-ratio:16/8;margin-top:clamp(45px,7vw,100px)}.about-intro{display:grid;grid-template-columns:1fr 2fr;gap:40px;border-top:1px solid var(--sand)}.intro-text{font:400 clamp(30px,4vw,55px)/1.15 var(--font-serif);max-width:800px;margin:0}.about-feature{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(40px,9vw,140px);align-items:center;padding-top:0}.about-feature-reverse{grid-template-columns:1.2fr .8fr}.feature-image{aspect-ratio:4/5}.feature-copy h2,.about-story h2{font-size:clamp(45px,5vw,72px);margin:24px 0}.feature-copy>p:not(.eyebrow),.about-story>p:not(.eyebrow){max-width:430px;line-height:1.9;color:var(--taupe)}.about-story{border-top:1px solid var(--sand)}.about-closing{background:var(--sand);text-align:center;padding-block:clamp(80px,10vw,150px)}.about-closing h2{font-size:clamp(50px,7vw,100px);margin:25px auto 35px;max-width:800px}.closing-actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:16px 32px}@media(max-width:700px){.about-hero{padding-top:145px}.about-hero-image{aspect-ratio:4/3}.about-intro,.about-feature,.about-feature-reverse{grid-template-columns:1fr;gap:30px}.about-feature-reverse .feature-image{order:2}.about-intro{padding-block:70px}.feature-image{aspect-ratio:4/3}}
+</style>

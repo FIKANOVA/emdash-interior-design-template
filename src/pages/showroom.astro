@@ -1,0 +1,49 @@
+---
+import { getEmDashEntry } from 'emdash';
+import { pageDefaults } from '../utils/defaults';
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+const { entry, cacheHint } = await getEmDashEntry('pages', 'showroom');
+Astro.cache.set(cacheHint);
+const page = entry?.data ?? pageDefaults('showroom');
+
+const modelSource = page.showroom_model && /^\/(?![\/])[^\\]+\.glb$/.test(page.showroom_model) ? page.showroom_model : undefined;
+const posterSource = page.showroom_poster?.src || '/images/fold-house.webp';
+const accessibleDescription = 'Interactive 3D conceptual interior showroom with a fireplace, seating, cabinetry and layered lighting.';
+const provenance = 'An original fictional architectural maquette by Fikanova.';
+---
+<SiteLayout title={page.title} description={page.description} content={{ collection: 'pages', id: page.id, slug: entry?.id }}>
+  <section class="container showroom-intro"><p class="eyebrow">Studio / Showroom</p><h1 class="editorial-heading">{page.title || 'Explore the Space.'}</h1><p>{page.description || 'Discover interiors from a different perspective.'}</p></section>
+  <section class="container showroom-section" aria-label="Interactive showroom">
+    <div class="viewer-shell" data-showroom data-model-src={modelSource}>
+      <div class="poster-frame"><img src={posterSource} width="1600" height="900" alt={accessibleDescription} fetchpriority="high" /></div>
+      <div class="viewer-panel"><p class="eyebrow">Fictional concept study</p><h2>Step inside the room.</h2><p>Use the interactive view to look around the concept at your own pace. The model downloads only if you choose to explore it.</p><p class="viewer-provenance">{provenance}</p><button disabled={!modelSource} class="viewer-start" type="button" aria-describedby="viewer-status">{modelSource ? 'Explore room' : 'Poster view only'}</button></div>
+      <div class="viewer-stage" id="interactive-room" hidden aria-label={accessibleDescription}></div>
+      <div class="viewer-controls" hidden><p id="viewer-instructions">Drag or use arrow keys to orbit. Use the mouse wheel, pinch, or plus and minus keys to zoom.</p><div class="viewer-actions"><button class="viewer-reset" type="button">Reset view</button><a class="viewer-open" href="#interactive-room">Open interactive room <span aria-hidden="true">→</span></a></div></div>
+      <p class="viewer-status" id="viewer-status" role="status" aria-live="polite"></p>
+      <noscript><p class="viewer-fallback">The interactive view needs JavaScript. The conceptual-room poster remains available above.</p></noscript>
+    </div>
+  </section>
+</SiteLayout>
+<style>
+.showroom-intro{padding-top:clamp(160px,18vw,245px);padding-bottom:clamp(2rem,4vw,4rem)}.showroom-intro h1{font-size:clamp(58px,9vw,128px);margin:.4em 0 .25em}.showroom-intro>p:last-child{max-width:34rem}.showroom-section{padding-bottom:clamp(5rem,9vw,9rem)}.viewer-shell{background:var(--sand,#e4d9cb);overflow:hidden}.poster-frame,.viewer-stage{aspect-ratio:16/9;background:var(--sand)}.viewer-stage{max-height:620px}.poster-frame img{display:block;width:100%;height:100%;object-fit:cover}.viewer-panel{padding:clamp(1.5rem,5vw,4rem);background:var(--sand,#e4d9cb)}.viewer-panel h2{font:400 clamp(2rem,4vw,3.5rem)/1.1 var(--font-serif,'Cormorant Garamond',serif);margin:.4em 0}.viewer-panel p:not(.eyebrow){max-width:36rem;line-height:1.7}.viewer-provenance{font-size:.85rem;color:var(--taupe,#6d6257);margin:1.5rem 0}.viewer-start,.viewer-reset{min-height:44px;border:1px solid var(--charcoal,#1c1b19);background:transparent;color:var(--charcoal,#1c1b19);padding:.8rem 1.3rem;cursor:pointer;font:inherit}.viewer-start:hover,.viewer-reset:hover{background:var(--charcoal,#1c1b19);color:var(--ivory,#f6f3ed)}.viewer-start:focus-visible,.viewer-reset:focus-visible,.viewer-open:focus-visible{outline:3px solid #6d6257;outline-offset:4px}.viewer-start:disabled{cursor:wait;opacity:.72}.viewer-stage :global(model-viewer){width:100%;height:100%;background:var(--sand,#e4d9cb);touch-action:pan-y;outline:none}.viewer-stage :global(model-viewer:focus-visible){outline:3px solid #6d6257;outline-offset:-6px}.viewer-controls{padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}.viewer-controls[hidden]{display:none}.viewer-controls p,.viewer-status,.viewer-fallback{font-size:.85rem;line-height:1.6}.viewer-status:not(:empty){padding:0 1.5rem 1.5rem}.viewer-status:empty{display:none}.viewer-fallback{padding:0 1.5rem 1.5rem;margin:0;color:var(--taupe,#6d6257)}.viewer-actions{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}.viewer-open{display:inline-flex;align-items:center;gap:.8rem;min-height:44px;padding:.8rem 1.1rem;border:1px solid var(--charcoal,#1c1b19);background:var(--charcoal,#1c1b19);color:var(--ivory,#f6f3ed);font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;text-decoration:none}.viewer-open span{font-size:1.2rem;line-height:0;transition:transform 180ms ease}.viewer-open:hover{background:transparent;color:var(--charcoal,#1c1b19)}.viewer-open:hover span{transform:translateX(4px)}@media(max-width:560px){.showroom-intro{padding-top:145px}.poster-frame,.viewer-stage{aspect-ratio:4/3}.viewer-controls{align-items:flex-start;flex-direction:column}.viewer-actions{width:100%}.viewer-reset,.viewer-open{flex:1;justify-content:center}}
+.viewer-shell{position:relative}.viewer-panel{position:absolute;z-index:2;left:clamp(1rem,4vw,3rem);bottom:clamp(1rem,4vw,3rem);max-width:min(34rem,calc(100% - 2rem));padding:clamp(1.1rem,2.5vw,2rem);background:rgba(246,243,237,.9);backdrop-filter:blur(10px);box-shadow:0 12px 30px rgba(18,16,15,.18)}
+@media(max-width:560px){.viewer-panel{position:static;max-width:none;box-shadow:none}}
+</style>
+<script>
+const shell = document.querySelector<HTMLElement>('[data-showroom]');
+const start = shell?.querySelector<HTMLButtonElement>('.viewer-start');
+const stage = shell?.querySelector<HTMLElement>('.viewer-stage');
+const status = shell?.querySelector<HTMLElement>('.viewer-status');
+const controls = shell?.querySelector<HTMLElement>('.viewer-controls');
+const panel = shell?.querySelector<HTMLElement>('.viewer-panel');
+const reset = shell?.querySelector<HTMLButtonElement>('.viewer-reset');
+const initialOrbit = '45deg 70deg 7m';
+let viewer: HTMLElement | undefined;
+let loaded = false;
+const resetView = () => { if (viewer) { viewer.setAttribute('camera-orbit', initialOrbit); viewer.setAttribute('camera-target', 'auto auto auto'); viewer.setAttribute('field-of-view', '30deg'); } };
+const supportsWebGL = () => { const canvas = document.createElement('canvas'); return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl')); };
+function addKeyboardControls(element: HTMLElement) { let theta = 45; let phi = 70; let radius = 7; element.addEventListener('keydown', event => { const step = event.shiftKey ? 15 : 5; if (event.key === 'ArrowLeft') theta -= step; else if (event.key === 'ArrowRight') theta += step; else if (event.key === 'ArrowUp') phi = Math.max(15, phi - step); else if (event.key === 'ArrowDown') phi = Math.min(155, phi + step); else if (event.key === '+' || event.key === '=') radius = Math.max(3, radius - .5); else if (event.key === '-' || event.key === '_') radius = Math.min(12, radius + .5); else if (event.key.toLowerCase() === 'r') { theta = 45; phi = 70; radius = 7; resetView(); event.preventDefault(); return; } else return; element.setAttribute('camera-orbit', `${theta}deg ${phi}deg ${radius}m`); event.preventDefault(); }); }
+start?.addEventListener('click', async () => { if (!shell?.dataset.modelSrc || !start || !stage || !status || !controls || !panel || loaded) return; start.disabled = true; status.textContent = 'Preparing the interactive room…'; try { if (!supportsWebGL()) throw new Error('WebGL unavailable'); await import('@google/model-viewer'); viewer = document.createElement('model-viewer') as unknown as HTMLElement; viewer.setAttribute('src', shell.dataset.modelSrc || ''); viewer.setAttribute('alt', ''); viewer.setAttribute('camera-controls', ''); viewer.setAttribute('interaction-prompt', 'none'); viewer.setAttribute('camera-orbit', initialOrbit); viewer.setAttribute('camera-target', 'auto auto auto'); viewer.setAttribute('field-of-view', '30deg'); viewer.setAttribute('min-camera-orbit', 'auto 15deg 3m'); viewer.setAttribute('max-camera-orbit', 'auto 155deg 12m'); viewer.setAttribute('touch-action', 'pan-y'); viewer.setAttribute('tabindex', '0'); viewer.setAttribute('aria-describedby', 'viewer-instructions'); viewer.addEventListener('progress', (event: Event) => { const progress = (event as CustomEvent<{ totalProgress?: number }>).detail?.totalProgress; if (progress !== undefined && progress < 1) status.textContent = `Loading room: ${Math.round(progress * 100)}%.`; }); viewer.addEventListener('load', () => { loaded = true; status.textContent = 'Interactive room loaded. Use the controls or keyboard to explore.'; }); viewer.addEventListener('error', () => { stage.hidden = true; controls.hidden = true; panel.hidden = false; start.disabled = false; status.textContent = 'The interactive room could not be loaded. The conceptual-room poster remains available.'; viewer?.remove(); viewer = undefined; }); addKeyboardControls(viewer); stage.appendChild(viewer); stage.hidden = false; controls.hidden = false; panel.hidden = true; } catch { status.textContent = 'The interactive viewer is unavailable on this device. The conceptual-room poster remains available.'; start.disabled = false; } });
+reset?.addEventListener('click', () => { resetView(); if (status) status.textContent = 'View reset.'; viewer?.focus(); });
+</script>

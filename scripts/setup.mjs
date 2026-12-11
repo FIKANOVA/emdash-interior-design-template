@@ -1,0 +1,11 @@
+import {mkdir,writeFile} from 'node:fs/promises';
+const port = process.env.PORT || '4329';
+if (!/^\d{2,5}$/.test(port)) throw new Error('Invalid local port');
+const samples = !process.argv.includes('--no-samples');
+const url = `http://127.0.0.1:${port}`;
+const response = await fetch(`${url}/_emdash/api/setup/dev-bypass?content=${samples ? '1' : '0'}&token=1`,{method:'POST',headers:{'X-EmDash-Request':'1'}});
+if (!response.ok) throw new Error(`Local setup failed (${response.status}): ${await response.text()}`);
+const result = await response.json();
+await mkdir('.test-state',{recursive:true});
+await writeFile('.test-state/local-auth.json',JSON.stringify(result),{mode:0o600});
+console.log(`Local development setup complete (${samples ? 'with samples' : 'without samples'}). Local auth is ignored by Git.`);
